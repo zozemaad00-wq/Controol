@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#121a17">
+  <title>CYD Alarm Pro</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #121a17;
+      color: #e6f3ed;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 12px 10px 30px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    main {
+      max-width: 600px;
+      width: 100%;
+    }
+    .card {
+      background: #1f2d27;
+      border-radius: 24px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      border: 1px solid #2d4038;
+      transition: 0.2s;
+    }
+    .title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .title small {
+      font-size: 16px;
+      font-weight: 400;
+      color: #91b4a6;
+      margin-right: 8px;
+    }
+    .sub {
+      color: #91b4a6;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+    .hint {
+      color: #6f8f82;
+      font-size: 12px;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #c7f0e0;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f1915;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-top: 12px;
+      border: 1px solid #2d4038;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4a5f55;
+      margin-left: 8px;
+      transition: 0.3s;
+    }
+    .status-dot.on {
+      background: #5edba3;
+      box-shadow: 0 0 10px #5edba3aa;
+    }
+    .status-label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .host {
+      color: #91b4a6;
+      font-size: 13px;
+    }
+    .clock {
+      direction: ltr;
+      text-align: center;
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      padding: 10px 0 6px;
+      color: #d6ffec;
+      text-shadow: 0 0 30px #1f4d3d33;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button {
+      padding: 12px 10px;
+      border: none;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 14px;
+      background: #2c3f37;
+      color: #d6ffec;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    button.primary {
+      background: #1a6b4f;
+      color: #fff;
+    }
+    button.success {
+      background: #2b8f6a;
+      color: #fff;
+    }
+    button.danger {
+      background: #8f3b4a;
+      color: #ffe3e6;
+    }
+    button.gold {
+      background: #7a6a2b;
+      color: #ffeeb3;
+    }
+    button.outline {
+      background: transparent;
+      border: 1px solid #3a5a4e;
+      color: #b3d9cb;
+    }
+    .alarm-card {
+      background: #13201b;
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 12px;
+      border: 1px solid #2a4036;
+    }
+    .alarm-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .alarm-header b {
+      font-size: 16px;
+    }
+    .pill {
+      background: #1a6b4f;
+      padding: 4px 12px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d6ffec;
+    }
+    .pill.off {
+      background: #4a3d3d;
+      color: #bda8a8;
+    }
+    .alarm-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .alarm-row label {
+      display: block;
+      font-size: 11px;
+      color: #8aaea0;
+      margin-bottom: 4px;
+    }
+    .alarm-row input,
+    .alarm-row select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #2d4038;
+      background: #0f1915;
+      color: #d6ffec;
+      font-size: 14px;
+    }
+    .toggle-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      margin-top: 4px;
+      border-top: 1px solid #23362e;
+    }
+    .sw {
+      width: 50px;
+      height: 28px;
+      border-radius: 30px;
+      background: #3a4f45;
+      position: relative;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .sw i {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+      width: 20px;
+      height: 20px;
+      background: #d6ffec;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .sw.on {
+      background: #2b8f6a;
+    }
+    .sw.on i {
+      right: 26px;
+    }
+    .alarm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .prayer-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 10px 0 4px;
+    }
+    .prayer-item {
+      background: #13201b;
+      border-radius: 14px;
+      padding: 10px 4px;
+      text-align: center;
+      border: 1px solid #23362e;
+    }
+    .prayer-item b {
+      display: block;
+      font-size: 11px;
+      color: #8aaea0;
+      font-weight: 600;
+    }
+    .prayer-item span {
+      display: block;
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 4px;
+      direction: ltr;
+      color: #d6ffec;
+    }
+    input[type=range] {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      background: #2a4036;
+      border-radius: 10px;
+      outline: none;
+      margin: 12px 0 6px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #5edba3;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 12px #5edba366;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      background: #1f2d27;
+      color: #d6ffec;
+      padding: 12px 20px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 14px;
+      opacity: 0;
+      transition: 0.25s;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      border: 1px solid #2d4038;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    @media (max-width: 480px) {
+      .clock { font-size: 40px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .prayer-grid { grid-template-columns: repeat(3, 1fr); }
+      .alarm-row { grid-template-columns: 1fr; }
+      .alarm-actions { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<main>
+
+  <!-- البطاقة العلوية -->
+  <div class="card">
+    <div class="title">⏰ CYD <small>Alarm Pro</small></div>
+    <div class="sub">المنبهات • أوقات الصلاة • التحكم عن بعد</div>
+    <div id="clock" class="clock">--:--:--</div>
+    <div class="status-bar">
+      <span>
+        <span id="dot" class="status-dot"></span>
+        <span id="status" class="status-label">غير متصل</span>
+      </span>
+      <span id="host" class="host">cydalarm.local</span>
+    </div>
+  </div>
+
+  <!-- الاتصال -->
+  <div class="card">
+    <h2>📶 الاتصال</h2>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+      <input id="base" placeholder="http://cydalarm.local أو IP" style="grid-column:1/3; padding:12px; border-radius:14px; border:1px solid #2d4038; background:#0f1915; color:#d6ffec;">
+      <button class="primary" id="wifiBtn">📡 Wi‑Fi</button>
+      <button class="primary" id="bleBtn">🔵 Bluetooth</button>
+      <button class="outline" id="refresh">🔄 تحديث</button>
+    </div>
+    <div class="hint" id="btHint">🔹 Bluetooth جاهز للاتصال</div>
+  </div>
+
+  <!-- المنبهات -->
+  <div class="card">
+    <h2>⏰ المنبهات</h2>
+    <div id="alarmsContainer"></div>
+  </div>
+
+  <!-- أوقات الصلاة -->
+  <div class="card">
+    <h2>🕌 أوقات الصلاة (أربيل)</h2>
+    <div class="prayer-grid">
+      <div class="prayer-item"><b>الفجر</b><span id="fajr">--:--</span></div>
+      <div class="prayer-item"><b>الظهر</b><span id="dhuhr">--:--</span></div>
+      <div class="prayer-item"><b>العصر</b><span id="asr">--:--</span></div>
+      <div class="prayer-item"><b>المغرب</b><span id="maghrib">--:--</span></div>
+      <div class="prayer-item"><b>العشاء</b><span id="isha">--:--</span></div>
+    </div>
+    <div class="hint">يتم التحديث تلقائياً عند الاتصال بالإنترنت</div>
+  </div>
+
+  <!-- الطاقة والوقت -->
+  <div class="card">
+    <h2>⚡ الطاقة والوقت</h2>
+    <div class="grid-2">
+      <button class="primary" id="sync">🕒 ضبط الوقت من الهاتف</button>
+      <button class="outline" id="statusBtn">📊 حالة الجهاز</button>
+    </div>
+    <div class="toggle-wrap">
+      <div><b>💤 توفير الطاقة</b><div class="hint">ضغط BOOT مرتين يبدّله</div></div>
+      <div id="ps" class="sw"><i></i></div>
+    </div>
+    <div style="margin-top:6px;">
+      <label class="hint" style="display:block;">🔆 السطوع</label>
+      <input id="brightness" type="range" min="10" max="255" value="255">
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button class="gold" id="maxBrightness">☀️ سطوع أقصى</button>
+      <button class="success" id="wake">☀️ إيقاظ</button>
+      <button class="gold" id="sleep">💤 Sleep</button>
+    </div>
+  </div>
+
+  <!-- الصوت والقرآن -->
+  <div class="card">
+    <h2>🔊 الصوت والقرآن</h2>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <button class="primary" id="quranBtn">📖 تشغيل/إيقاف سورة البقرة</button>
+      <button class="danger" id="stop">⏹ إيقاف الصوت</button>
+    </div>
+    <div class="grid-3">
+      <button class="primary" data-test="0">🔔 اختبار 1</button>
+      <button class="primary" data-test="1">🔔 اختبار 2</button>
+      <button class="primary" data-test="2">🔔 اختبار 3</button>
+    </div>
+  </div>
+
+  <!-- RGB -->
+  <div class="card">
+    <h2>💡 RGB</h2>
+    <div class="grid-3">
+      <button class="primary" onclick="sendAny('RGB ON')">▶️ تشغيل</button>
+      <button class="danger" onclick="sendAny('RGB OFF')">⏹ إطفاء</button>
+      <button onclick="sendAny('RGB NEXT')">🎨 لون تالي</button>
+      <button class="gold" onclick="sendAny('RGB FREEZE')" style="grid-column: span 2;">🔒 تثبيت اللون</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</main>
+
+<script>
+  // ===================================================
+  // 1. تسجيل التطبيق كـ PWA (قابل للتثبيت)
+  // ===================================================
+  (function registerPWA() {
+    const manifest = {
+      name: "CYD Alarm Pro",
+      short_name: "CYD Alarm",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#121a17",
+      theme_color: "#121a17",
+      icons: [
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23121a17'/%3E%3Ctext x='50%25' y='55%25' font-size='90' text-anchor='middle' dy='0.35em' font-family='monospace' fill='%235edba3'%3E⏰%3C/text%3E%3Ctext x='50%25' y='85%25' font-size='24' text-anchor='middle' font-family='sans-serif' fill='%2391b4a6'%3ECYD%3C/text%3E%3C/svg%3E",
+          sizes: "192x192",
+          type: "image/svg+xml"
+        },
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23121a17'/%3E%3Ctext x='50%25' y='55%25' font-size='200' text-anchor='middle' dy='0.35em' font-family='monospace' fill='%235edba3'%3E⏰%3C/text%3E%3Ctext x='50%25' y='80%25' font-size='60' text-anchor='middle' font-family='sans-serif' fill='%2391b4a6'%3ECYD%3C/text%3E%3C/svg%3E",
+          sizes: "512x512",
+          type: "image/svg+xml",
+          purpose: "any maskable"
+        }
+      ]
+    };
+    const blobManifest = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manifestURL = URL.createObjectURL(blobManifest);
+    const linkManifest = document.createElement('link');
+    linkManifest.rel = 'manifest';
+    linkManifest.href = manifestURL;
+    document.head.appendChild(linkManifest);
+
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        self.addEventListener('install', function(e) {
+          e.waitUntil(
+            caches.open('cyd-cache-v1').then(function(cache) {
+              return cache.addAll(['./']);
+            }).then(function() {
+              return self.skipWaiting();
+            })
+          );
+        });
+        self.addEventListener('activate', function(e) {
+          e.waitUntil(self.clients.claim());
+        });
+        self.addEventListener('fetch', function(e) {
+          e.respondWith(
+            caches.match(e.request).then(function(response) {
+              return response || fetch(e.request);
+            })
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swURL = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swURL, { scope: './' })
+        .then(() => console.log('✅ Service Worker مسجل'))
+        .catch(() => console.log('⚠️ فشل تسجيل Service Worker'));
+    }
+  })();
+
+  // ===================================================
+  // 2. منطق التحكم الأساسي
+  // ===================================================
+  const SERVICE  = '8c3a0001-6f7d-4a4a-9d11-1b4f2f3c1000';
+  const CONTROL  = '8c3a0002-6f7d-4a4a-9d11-1b4f2f3c1000';
+  const STATUS   = '8c3a0003-6f7d-4a4a-9d11-1b4f2f3c1000';
+
+  let device = null, control = null, statusChar = null;
+  let ps = false;
+  let alarms = [
+    { time: '04:00', ring: 0, enabled: true },
+    { time: '07:00', ring: 0, enabled: false },
+    { time: '08:00', ring: 0, enabled: false }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const toast = msg => {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  };
+
+  function baseUrl() {
+    let v = $('base').value.trim();
+    if (!v) v = location.origin;
+    if (!/^https?:\/\//i.test(v)) v = 'http://' + v;
+    return v.replace(/\/$/, '');
+  }
+
+  async function wifi(path, method = 'POST') {
+    try {
+      const r = await fetch(baseUrl() + path, { method, cache: 'no-store' });
+      return r.ok;
+    } catch { return false; }
+  }
+
+  async function sendBT(cmd) {
+    if (!control) return false;
+    try {
+      await control.writeValue(new TextEncoder().encode(cmd));
+      return true;
+    } catch { return false; }
+  }
+
+  async function sendAny(cmd) {
+    // أوامر خاصة يتم إرسالها عبر HTTP أولاً
+    if (cmd === 'STOP' && await wifi('/api/stop')) {
+      toast('⏹ تم إيقاف الصوت');
+      return true;
+    }
+    if (cmd === 'QURAN' && await wifi('/api/quran')) {
+      toast('📖 تم تبديل سورة البقرة');
+      return true;
+    }
+    if (cmd === 'BRIGHTNESS MAX' && await wifi('/api/brightness/max')) {
+      toast('☀️ تم ضبط السطوع الأقصى');
+      return true;
+    }
+    // ثم عبر BLE
+    if (await sendBT(cmd)) {
+      toast('✅ تم الإرسال');
+      return true;
+    }
+    toast('❌ تعذر الإرسال');
+    return false;
+  }
+
+  // ===================================================
+  // 3. عرض المنبهات (UI)
+  // ===================================================
+  function renderAlarms() {
+    let h = '';
+    alarms.forEach((a, i) => {
+      const onOff = a.enabled ? 'مفعل' : 'متوقف';
+      const pillClass = a.enabled ? 'pill' : 'pill off';
+      h += `
+        <div class="alarm-card">
+          <div class="alarm-header">
+            <b>🔔 المنبه ${i+1}</b>
+            <span class="${pillClass}">${onOff}</span>
+          </div>
+          <div class="alarm-row">
+            <div>
+              <label>الوقت</label>
+              <input id="t${i}" type="time" value="${a.time}">
+            </div>
+            <div>
+              <label>النغمة</label>
+              <select id="r${i}">
+                <option value="0">روحاني</option>
+                <option value="1">كلاسيكي</option>
+                <option value="2">ناعم</option>
+              </select>
+            </div>
+          </div>
+          <div class="toggle-wrap">
+            <b>تشغيل</b>
+            <div class="sw ${a.enabled ? 'on' : ''}" data-en="${i}"><i></i></div>
+          </div>
+          <div class="alarm-actions">
+            <button class="primary" data-save="${i}">💾 حفظ</button>
+            <button data-test="${i}">🔊 اختبار</button>
+            <button class="danger" data-clear="${i}">🗑 إيقاف</button>
+          </div>
+        </div>
+      `;
+    });
+    $('alarmsContainer').innerHTML = h;
+
+    alarms.forEach((a, i) => {
+      const sel = $('r' + i);
+      if (sel) sel.value = a.ring;
+    });
+
+    document.querySelectorAll('[data-save]').forEach(b => b.onclick = () => saveAlarm(+b.dataset.save));
+    document.querySelectorAll('[data-en]').forEach(b => b.onclick = () => toggleAlarm(+b.dataset.en));
+    document.querySelectorAll('[data-test]').forEach(b => b.onclick = () => testAlarm(+b.dataset.test));
+    document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => clearAlarm(+b.dataset.clear));
+  }
+
+  async function saveAlarm(i) {
+    const t = $('t'+i).value;
+    const r = +$('r'+i).value;
+    if (!t) return toast('⚠️ حدد وقت المنبه');
+    let ok = await wifi(`/api/alarm/set?i=${i}&time=${encodeURIComponent(t)}&ring=${r}`);
+    if (!ok) ok = await sendBT(`ALARM ${i+1} ${t} ${r}`);
+    if (ok) {
+      alarms[i].time = t;
+      alarms[i].ring = r;
+      toast('✅ تم حفظ المنبه ' + (i+1));
+      renderAlarms();
+    } else toast('❌ تعذر الحفظ');
+  }
+
+  async function toggleAlarm(i) {
+    const v = alarms[i].enabled ? 0 : 1;
+    let ok = await wifi(`/api/alarm/enable?i=${i}&v=${v}`);
+    if (!ok) ok = await sendBT(`ENABLE ${i+1} ${v}`);
+    if (ok) {
+      alarms[i].enabled = !!v;
+      renderAlarms();
+      toast(alarms[i].enabled ? '✅ تم تشغيل المنبه' : '⛔ تم إيقاف المنبه');
+    } else toast('❌ تعذر الإرسال');
+  }
+
+  async function testAlarm(i) {
+    let ok = await wifi('/api/test?i=' + i);
+    if (!ok) ok = await sendBT(`TEST ${i+1}`);
+    toast(ok ? '🔊 اختبار المنبه ' + (i+1) : '❌ تعذر الإرسال');
+  }
+
+  async function clearAlarm(i) {
+    let ok = await wifi('/api/alarm/clear?i=' + i);
+    if (!ok) ok = await sendBT(`ENABLE ${i+1} 0`);
+    if (ok) {
+      alarms[i].enabled = false;
+      renderAlarms();
+      toast('⛔ تم إيقاف المنبه ' + (i+1));
+    } else toast('❌ تعذر الإرسال');
+  }
+
+  // ===================================================
+  // 4. جلب الحالة
+  // ===================================================
+  async function load() {
+    try {
+      const r = await fetch(baseUrl() + '/api/status', { cache: 'no-store' });
+      if (!r.ok) throw 0;
+      const j = await r.json();
+      $('clock').textContent = j.clock || '--:--:--';
+      $('host').textContent = j.host || 'cydalarm.local';
+      $('status').textContent = j.sleep ? '💤 Sleep' : (j.wifi ? '📶 Wi‑Fi متصل' : '📶 غير متصل');
+      $('dot').className = 'status-dot' + (j.wifi ? ' on' : '');
+      if (j.alarms) alarms = j.alarms;
+      ps = !!j.powersave;
+      $('ps').className = 'sw' + (ps ? ' on' : '');
+      if (Number.isFinite(j.brightness)) $('brightness').value = j.brightness;
+      if (j.prayers) {
+        for (let k of ['fajr','dhuhr','asr','maghrib','isha']) {
+          const el = $(k);
+          if (el) el.textContent = j.prayers[k] || '--:--';
+        }
+      }
+      renderAlarms();
+      return true;
+    } catch {
+      $('dot').className = 'status-dot';
+      $('status').textContent = '⚠️ غير متصل';
+      return false;
+    }
+  }
+
+  // ===================================================
+  // 5. اتصال Bluetooth
+  // ===================================================
+  async function connectBT() {
+    if (!navigator.bluetooth) return toast('❌ المتصفح لا يدعم Web Bluetooth');
+    try {
+      device = await navigator.bluetooth.requestDevice({
+        filters: [{ services: [SERVICE] }]
+      });
+      device.addEventListener('gattserverdisconnected', () => {
+        control = null; statusChar = null;
+        $('status').textContent = '🔵 Bluetooth مفصول';
+        $('btHint').textContent = '🔹 اضغط لإعادة الاتصال';
+        $('dot').className = 'status-dot';
+        toast('🔵 تم فصل Bluetooth');
+      });
+      $('btHint').textContent = '⏳ جاري الاتصال...';
+      const server = await device.gatt.connect();
+      const svc = await server.getPrimaryService(SERVICE);
+      control = await svc.getCharacteristic(CONTROL);
+      statusChar = await svc.getCharacteristic(STATUS);
+      try {
+        await statusChar.startNotifications();
+        statusChar.addEventListener('characteristicvaluechanged', e => {
+          const txt = new TextDecoder().decode(e.target.value);
+          parseBT(txt);
+        });
+      } catch {}
+      $('status').textContent = '🔵 Bluetooth متصل';
+      $('btHint').textContent = '✅ متصل — جاهز للإرسال';
+      $('dot').className = 'status-dot on';
+      toast('✅ تم الاتصال عبر Bluetooth');
+      await sendBT('STATUS');
+    } catch {
+      $('btHint').textContent = '❌ فشل الاتصال — حاول مرة أخرى';
+      toast('❌ لم يتم الاتصال');
+    }
+  }
+
+  function parseBT(s) {
+    const re = /A([123])=(\d{2}:\d{2})\s+(ON|OFF)\s+R(\d)/g;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      const i = +m[1] - 1;
+      if (i < alarms.length) {
+        alarms[i].time = m[2];
+        alarms[i].enabled = m[3] === 'ON';
+        alarms[i].ring = +m[4];
+      }
+    }
+    const c = s.match(/CLOCK\s+(.+)$/);
+    if (c) $('clock').textContent = c[1];
+    const p = s.match(/POWERSAVE\s+(ON|OFF)/);
+    if (p) {
+      ps = p[1] === 'ON';
+      $('ps').className = 'sw' + (ps ? ' on' : '');
+    }
+    renderAlarms();
+  }
+
+  // ===================================================
+  // 6. ربط الأحداث
+  // ===================================================
+  $('wifiBtn').onclick = async () => {
+    const ok = await load();
+    toast(ok ? '📶 تم الاتصال بـ Wi‑Fi' : '❌ تعذر الاتصال');
+  };
+  $('refresh').onclick = async () => {
+    const ok = await load();
+    toast(ok ? '✅ تم التحديث' : '❌ لا يوجد اتصال');
+  };
+  $('bleBtn').onclick = connectBT;
+  $('statusBtn').onclick = load;
+
+  $('sync').onclick = async () => {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    const v = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    let ok = await wifi('/api/clock/set?value=' + v);
+    if (!ok) ok = await sendBT('CLOCK SET ' + v);
+    toast(ok ? '✅ تم ضبط الوقت' : '❌ تعذر الضبط');
+  };
+
+  $('ps').onclick = async () => {
+    const v = ps ? 0 : 1;
+    let ok = await wifi('/api/powersave?v=' + v);
+    if (!ok) ok = await sendBT('POWERSAVE ' + v);
+    if (ok) {
+      ps = !ps;
+      $('ps').className = 'sw' + (ps ? ' on' : '');
+      toast(ps ? '💤 توفير الطاقة تشغيل' : '⚡ توفير الطاقة إيقاف');
+    } else toast('❌ تعذر الإرسال');
+  };
+
+  $('brightness').onchange = async e => {
+    const v = e.target.value;
+    let ok = await wifi('/api/brightness?v=' + v);
+    if (!ok) ok = await sendBT('BACKLIGHT ' + v);
+    toast(ok ? '✅ تم ضبط السطوع' : '❌ تعذر الإرسال');
+  };
+
+  $('maxBrightness').onclick = async () => {
+    let ok = await wifi('/api/brightness/max');
+    if (!ok) ok = await sendBT('BRIGHTNESS MAX');
+    toast(ok ? '☀️ تم ضبط السطوع الأقصى' : '❌ تعذر الإرسال');
+  };
+
+  $('sleep').onclick = async () => {
+    let ok = await wifi('/api/sleep');
+    if (!ok) ok = await sendBT('SLEEP');
+    toast(ok ? '💤 تم الدخول في Sleep' : '❌ تعذر الإرسال');
+  };
+  $('wake').onclick = async () => {
+    let ok = await wifi('/api/wake');
+    if (!ok) ok = await sendBT('WAKE');
+    toast(ok ? '☀️ تم الإيقاظ' : '❌ تعذر الإرسال (اضغط BOOT مرة واحدة)');
+  };
+
+  $('stop').onclick = () => sendAny('STOP');
+  $('quranBtn').onclick = async () => {
+    let ok = await wifi('/api/quran');
+    if (!ok) ok = await sendBT('QURAN TOGGLE');
+    toast(ok ? '📖 تم تبديل سورة البقرة' : '❌ تعذر تشغيل القرآن');
+  };
+
+  document.querySelectorAll('[data-test]').forEach(btn => {
+    btn.onclick = () => testAlarm(+btn.dataset.test);
+  });
+
+  // ===================================================
+  // 7. التشغيل الأولي والتحديث الدوري
+  // ===================================================
+  load().then(() => renderAlarms());
+  setInterval(load, 7000);
+</script>
+</body>
+</html>
